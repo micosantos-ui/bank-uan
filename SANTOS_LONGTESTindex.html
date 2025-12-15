@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>BANK UAN</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      padding: 20px;
+      min-height: 100vh;
+    }
+    h1 {
+      text-align: center;
+      color: #1e3c72;
+      letter-spacing: 2px;
+    }
+    h3 {
+      color: #1e3c72;
+    }
+    .container {
+      max-width: 850px;
+      margin: auto;
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .menu {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .menu button {
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .menu button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    .section {
+      display: none;
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e0e0e0;
+    }
+    input {
+      display: block;
+      margin: 10px 0;
+      padding: 10px;
+      width: 100%;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    input:focus {
+      outline: none;
+      border-color: #2a5298;
+      box-shadow: 0 0 5px rgba(42,82,152,0.4);
+    }
+    .section button {
+      background: #2a5298;
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .section button:hover {
+      background: #1e3c72;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th {
+      background: #1e3c72;
+      color: white;
+    }
+    table, th, td {
+      border: 1px solid #ccc;
+    }
+    th, td {
+      padding: 10px;
+      text-align: center;
+    }
+    #searchResult {
+      margin-top: 10px;
+      padding: 10px;
+      background: #eef3ff;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>BANK UAN</h1>
+
+  <div class="menu">
+    <button onclick="showSection('create')">Create Account</button>
+    <button onclick="showSection('deposit')">Deposit</button>
+    <button onclick="showSection('withdraw')">Withdraw</button>
+    <button onclick="showSection('balance')">Check Balance</button>
+    <button onclick="showSection('display')">Display All</button>
+    <button onclick="showSection('search')">Search by Name</button>
+    <button onclick="exitSystem()">Exit</button>
+  </div>
+
+  
+  <div id="create" class="section">
+    <h3>Create Account</h3>
+    <input id="accNum" placeholder="Account Number">
+    <input id="accName" placeholder="Account Holder Name">
+    <input id="accBalance" type="number" placeholder="Initial Balance">
+    <button onclick="createAccount()">Create</button>
+  </div>
+
+  
+  <div id="deposit" class="section">
+    <h3>Deposit Money</h3>
+    <input id="depAcc" placeholder="Account Number">
+    <input id="depAmt" type="number" placeholder="Deposit Amount">
+    <button onclick="depositMoney()">Deposit</button>
+  </div>
+
+  
+  <div id="withdraw" class="section">
+    <h3>Withdraw Money</h3>
+    <input id="withAcc" placeholder="Account Number">
+    <input id="withAmt" type="number" placeholder="Withdraw Amount">
+    <button onclick="withdrawMoney()">Withdraw</button>
+  </div>
+
+  
+  <div id="balance" class="section">
+    <h3>Check Balance</h3>
+    <input id="balAcc" placeholder="Account Number">
+    <button onclick="checkBalance()">Check</button>
+  </div>
+
+  
+  <div id="display" class="section">
+    <h3>All Accounts</h3>
+    <table>
+      <thead>
+        <tr><th>Account #</th><th>Name</th><th>Balance</th></tr>
+      </thead>
+      <tbody id="accountTable"></tbody>
+    </table>
+  </div>
+
+  
+  <div id="search" class="section">
+    <h3>Search Account by Name</h3>
+    <input id="searchName" placeholder="Enter Name">
+    <button onclick="searchAccount()">Search</button>
+    <div id="searchResult"></div>
+  </div>
+</div>
+
+<script>
+  let accounts = [];
+
+  function showSection(id) {
+    document.querySelectorAll('.section').forEach(sec => sec.style.display = 'none');
+    document.getElementById(id).style.display = 'block';
+  }
+
+  function createAccount() {
+    let num = accNum.value.trim();
+    let name = accName.value.trim();
+    let bal = Number(accBalance.value);
+
+    if (!num || !name) return alert('Fields cannot be empty');
+    if (bal < 0) return alert('Initial balance must be 0 or greater');
+    if (accounts.some(a => a[0] === num)) return alert('Account number already exists');
+
+    accounts.push([num, name, bal]);
+    alert('Account created successfully');
+  }
+
+  function depositMoney() {
+    let acc = depAcc.value.trim();
+    let amt = Number(depAmt.value);
+    if (amt <= 0) return alert('Deposit must be greater than 0');
+
+    let account = accounts.find(a => a[0] === acc);
+    if (!account) return alert('Account not found');
+
+    account[2] += amt;
+    alert('Deposit successful');
+  }
+
+  function withdrawMoney() {
+    let acc = withAcc.value.trim();
+    let amt = Number(withAmt.value);
+
+    let account = accounts.find(a => a[0] === acc);
+    if (!account) return alert('Account not found');
+    if (amt <= 0) return alert('Invalid amount');
+    if (amt > account[2]) return alert('Insufficient funds');
+
+    account[2] -= amt;
+    alert('Withdrawal successful');
+  }
+
+  function checkBalance() {
+    let acc = balAcc.value.trim();
+    let account = accounts.find(a => a[0] === acc);
+    if (!account) return alert('Account not found');
+    alert('Current Balance: ' + account[2]);
+  }
+
+  function displayAccounts() {
+    accountTable.innerHTML = '';
+    accounts.forEach(a => {
+      accountTable.innerHTML += `<tr><td>${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td></tr>`;
+    });
+  }
+
+  function searchAccount() {
+    let name = searchName.value.trim().toLowerCase();
+    let result = accounts.filter(a => a[1].toLowerCase().includes(name));
+
+    if (result.length === 0) {
+      searchResult.innerHTML = 'No account found';
+      return;
+    }
+
+    searchResult.innerHTML = result.map(a =>
+      `Account: ${a[0]} | Name: ${a[1]} | Balance: ${a[2]}`
+    ).join('<br>');
+  }
+
+  function exitSystem() {
+    document.querySelectorAll('.section').forEach(sec => sec.style.display = 'none');
+    alert('Thank you for using the system');
+  }
+
+  
+  document.querySelector("button[onclick=\"showSection('display')\"]").addEventListener('click', displayAccounts);
+</script>
+
+</body>
+</html>
